@@ -1,0 +1,2 @@
+Imports: other.pkg le package avec les fonctions que vous appelez dans train et predict.
+Suggests: testthat
