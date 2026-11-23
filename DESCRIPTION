@@ -1,2 +1,14 @@
-Imports: other.pkg le package avec les fonctions que vous appelez dans train et predict.
+Package: mlr3tree
+Type: Package
+Encoding: UTF-8
+Title: mlr3 Learner for Classification Trees
+Version: 2026.11.23
+Authors@R: c(
+    person("Gabor", "Verdier",
+     email="gabor.verdier@usherbrooke.ca",
+     role=c("aut", "cre")))
+Description: Provides an mlr3 classification learner for tree::tree.
+License: GPL-3
+URL: https://github.com/gaborverdier/mlr3tree
+Imports: R6, mlr3, tree, paradox, mlr3misc, stats
 Suggests: testthat

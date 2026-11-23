@@ -1,1 +1,7 @@
-exportez votre learner
+importFrom(R6, R6Class)
+importFrom(mlr3, LearnerClassif)
+importFrom(paradox, ps, p_fct)
+importFrom(tree, tree)
+importFrom(mlr3misc, invoke)
+importFrom(stats, predict)
+export(LearnerClassifTree)
