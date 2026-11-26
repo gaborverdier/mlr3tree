@@ -1,1 +1,1 @@
-# if(require(testthat))test_check("ton.pkg")
+if(require(testthat))test_check("mlr3tree")
