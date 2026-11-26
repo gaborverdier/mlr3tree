@@ -1,0 +1,55 @@
+---
+vignette: >
+  %\VignetteIndexEntry{Benchmark}
+  %\VignetteEngine{litedown::vignette}
+  %\VignetteEncoding{UTF-8}
+---
+
+# Benchmark for LearnerClassifTree
+
+Benchmark comparing `mlr3tree::LearnerClassifTree` against a featureless model, a regularized linear model (`classif.cv_glmnet`), and tuned k-nearest neighbors (`classif.kknn`) on two classification tasks (`iris` and `sonar`) using 5-fold cross-validation.
+
+```{r}
+library(mlr3)
+library(mlr3learners)
+library(mlr3tuning)
+library(mlr3tree)
+library(ggplot2)
+library(data.table)
+
+tasks = list(
+  tsk("iris"),
+  tsk("sonar")
+)
+
+knn_learner = LearnerClassifKKNN$new()
+knn_learner$param_set$values$k = paradox::to_tune(1, 30)
+knn_tuned = auto_tuner(
+  tuner = tnr("grid_search", resolution = 30),
+  learner = knn_learner,
+  resampling = rsmp("cv", folds = 3),
+  measure = msr("classif.ce")
+)
+
+learners = list(
+  LearnerClassifTree$new(),
+  LearnerClassifFeatureless$new(),
+  LearnerClassifCVGlmnet$new(),
+  knn_tuned
+)
+
+set.seed(1)
+grid = benchmark_grid(tasks, learners, rsmp("cv", folds = 5))
+bmr = benchmark(grid)
+score_dt = as.data.table(bmr$score(msr("classif.ce")))
+aggregate(classif.ce ~ task_id + learner_id, data = score_dt, FUN = mean)
+```
+
+## Cross-validation error plot
+```{r}
+score_dt$error_rate = score_dt$classif.ce
+
+ggplot(score_dt, aes(x = error_rate, y = learner_id)) + 
+geom_point() +
+facet_grid(. ~ task_id)
+```

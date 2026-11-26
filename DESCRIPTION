@@ -11,4 +11,5 @@ Description: Provides an mlr3 classification learner for tree::tree.
 License: GPL-3
 URL: https://github.com/gaborverdier/mlr3tree
 Imports: R6, mlr3, tree, paradox, mlr3misc, stats
-Suggests: testthat
+Suggests: testthat, litedown, mlr3learners, mlr3tuning, glmnet, kknn, ggplot2, data.table
+VignetteBuilder: litedown
