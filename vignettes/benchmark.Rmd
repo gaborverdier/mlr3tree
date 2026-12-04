@@ -7,7 +7,7 @@ vignette: >
 
 # Benchmark for LearnerClassifTree
 
-Benchmark comparing `mlr3tree::LearnerClassifTree` against a featureless model, a regularized linear model (`classif.cv_glmnet`), and tuned k-nearest neighbors (`classif.kknn`) on two classification tasks (`iris` and `sonar`) using 5-fold cross-validation.
+Benchmark comparing `mlr3tree::LearnerClassifTree` against a featureless model, a regularized linear model (`classif.cv_glmnet`), and tuned k-nearest neighbors (`classif.kknn`) on three classification tasks (`iris`, `sonar` and `spam`) using 5-fold cross-validation.
 
 ```{r}
 library(mlr3)
@@ -19,7 +19,8 @@ library(data.table)
 
 tasks = list(
   tsk("iris"),
-  tsk("sonar")
+  tsk("sonar"),
+  tsk("spam")
 )
 
 knn_learner = LearnerClassifKKNN$new()
@@ -31,11 +32,21 @@ knn_tuned = auto_tuner(
   measure = msr("classif.ce")
 )
 
+tree_learner = LearnerClassifTree$new()
+tree_learner$param_set$values$mindev = paradox::to_tune(1e-4, 1, logscale = TRUE)
+tree_tuned = auto_tuner(
+  tuner = tnr("grid_search", resolution = 10),
+  learner = tree_learner,
+  resampling = rsmp("cv", folds = 3),
+  measure = msr("classif.ce")
+)
+
 learners = list(
   LearnerClassifTree$new(),
   LearnerClassifFeatureless$new(),
   LearnerClassifCVGlmnet$new(),
-  knn_tuned
+  knn_tuned,
+  tree_tuned
 )
 
 set.seed(1)
@@ -51,5 +62,5 @@ score_dt$error_rate = score_dt$classif.ce
 
 ggplot(score_dt, aes(x = error_rate, y = learner_id)) + 
 geom_point() +
-facet_grid(. ~ task_id)
+facet_grid(task_id ~ .)
 ```
